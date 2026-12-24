@@ -16,28 +16,41 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Download source code
+      # Step 1: Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # Step 2: Run Cortex Cloud security scan
+      # Step 2: Run Cortex Cloud scan
       - name: Run Cortex Security Scan
+        id: scan
+        continue-on-error: true
         uses: PaloAltoNetworks/cortex-cloud-scan@v1
         with:
           scan-type: code
 
-          # Cortex authentication
+          # API credentials from GitHub Secrets
           api-base-url: ${{ secrets.CORTEX_API_BASE_URL }}
           api-key: ${{ secrets.CORTEX_API_KEY }}
           api-key-id: ${{ secrets.CORTEX_API_KEY_ID }}
 
-          # Repository information
+          # Repository configuration
           directory: .
           repo-id: ${{ github.repository }}
           branch: ${{ github.ref_name }}
 
-          # Upload findings to Cortex Cloud
+          # Scan upload configuration
           upload-mode: upload
-
-          # Initial testing mode
           soft-fail: true
+
+          # Diagnostic configuration
+          support: true
+          log-level: DEBUG
+
+      # Step 3: Upload diagnostic bundle
+      - name: Upload Cortex Diagnostic Bundle
+        if: always() && steps.scan.outputs.support-bundle != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: cortex-support-bundle
+          path: ${{ steps.scan.outputs.support-bundle }}
+          retention-days: 7
