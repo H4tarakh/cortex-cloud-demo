@@ -12,30 +12,32 @@ permissions:
 
 jobs:
   cortex-security-scan:
-    name: Cortex Code Security Scan
+    name: Cortex Code Security
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Download repository code
+      # Step 1: Download source code
       - name: Checkout Repository
         uses: actions/checkout@v4
 
       # Step 2: Run Cortex Cloud security scan
-      - name: Cortex Code Security Scan
+      - name: Run Cortex Security Scan
         uses: PaloAltoNetworks/cortex-cloud-scan@v1
         with:
           scan-type: code
 
+          # Cortex authentication
           api-base-url: ${{ secrets.CORTEX_API_BASE_URL }}
           api-key: ${{ secrets.CORTEX_API_KEY }}
           api-key-id: ${{ secrets.CORTEX_API_KEY_ID }}
 
+          # Repository information
           directory: .
           repo-id: ${{ github.repository }}
           branch: ${{ github.ref_name }}
 
+          # Upload findings to Cortex Cloud
           upload-mode: upload
 
-          # Initial testing: don't fail only because
-          # security findings were detected.
+          # Initial testing mode
           soft-fail: true
